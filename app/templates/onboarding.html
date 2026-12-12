@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Quick rating — Fuzzy Music{% endblock %}
+
+{% block content %}
+<h2>Tell us what you like</h2>
+<p>Rate at least 5 of these tracks. They come from different genres on purpose,
+    so we can learn your taste faster. Skip any you don't know.</p>
+
+<p><strong id="counter">{{ rating_count }}</strong> ratings so far
+    <span id="done" hidden>
+        — <a href="/" role="button" class="small-btn">See my recommendations →</a>
+    </span>
+</p>
+
+{% for t in tracks %}
+<article class="rec-card" data-id="{{ t.spotify_id }}">
+    <div class="rec-header">
+        <div>
+            <p class="rec-title">{{ t.title }}</p>
+            <p class="rec-artist">{{ t.artist }}</p>
+            <span class="rec-genre">{{ t.genre }}</span>
+        </div>
+    </div>
+    <div class="rec-actions">
+        <div class="stars-slot"></div>
+    </div>
+</article>
+{% else %}
+<article>
+    <p>No more tracks to rate. <a href="/">Go to Discover</a>.</p>
+</article>
+{% endfor %}
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/common.js"></script>
+<script>
+    const counter = $("counter");
+    const done = $("done");
+
+    function refresh(count) {
+        counter.textContent = count;
+        done.hidden = count < 5;
+    }
+    refresh(parseInt(counter.textContent, 10));
+
+    document.querySelectorAll(".rec-card[data-id]").forEach(card => {
+        card.querySelector(".stars-slot").appendChild(
+            buildStars(card.dataset.id, data => refresh(data.rating_count))
+        );
+    });
+</script>
+{% endblock %}

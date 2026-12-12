@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Profile — Fuzzy Music{% endblock %}
+
+{% block content %}
+<h2>@{{ current_user.username }}
+    <small class="muted">{{ current_user.display_name }}</small>
+</h2>
+
+<article>
+    <div class="stats-grid">
+        <div><span class="stat-number">{{ data.posts }}</span><span class="stat-label">posts</span></div>
+        <div><span class="stat-number">{{ data.following }}</span><span class="stat-label">following</span></div>
+        <div><span class="stat-number">{{ data.followers }}</span><span class="stat-label">followers</span></div>
+        <div><span class="stat-number">{{ data.ratings }}</span><span class="stat-label">ratings</span></div>
+    </div>
+</article>
+
+<div class="grid">
+    <article>
+        <h4>Favourite genres</h4>
+        <p><small class="muted">Based on tracks you rated 4 or higher.</small></p>
+        {% for genre, n in data.favourite_genres %}
+        <div class="genre-row">
+            <span class="genre-name">{{ genre }}</span>
+            <div class="genre-bar"
+                style="width: {{ (n / data.favourite_genres[0][1] * 100) | round | int }}px; max-width: 160px;"></div>
+            <small>{{ n }}</small>
+        </div>
+        {% else %}
+        <p>No favourites yet. <a href="/onboarding">Rate some tracks</a> to build your taste profile.</p>
+        {% endfor %}
+    </article>
+
+    <article>
+        <h4>Recommendation settings</h4>
+        <label>Mood
+            <select id="mood">
+                <option value="">— none —</option>
+                {% for m in moods %}
+                <option value="{{ m }}" {{ 'selected' if current_user.current_mood==m else '' }}>
+                    {{ m | capitalize }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Exploration <small id="exploration-label"></small>
+            <input type="range" id="exploration" min="0" max="1" step="0.1" value="{{ current_user.exploration }}">
+        </label>
+        <button id="btn-save">Save</button>
+        <small id="status" class="muted"></small>
+    </article>
+</div>
+
+<article>
+    <h4>Latest ratings</h4>
+    {% for title, artist, score in data.recent_ratings %}
+    <div class="sidebar-rec">
+        <div><strong>{{ title }}</strong><small>{{ artist }}</small></div>
+        <span>{{ '★' * (score | round | int) }}<span class="muted">{{ '★' * (5 - (score | round | int)) }}</span></span>
+    </div>
+    {% else %}
+    <p>Nothing rated yet.</p>
+    {% endfor %}
+</article>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/common.js"></script>
+<script>
+    const slider = $("exploration");
+    function label() {
+        const v = parseFloat(slider.value);
+        $("exploration-label").textContent =
+            `${v.toFixed(1)} — ${v < 0.3 ? "safe picks" : v > 0.7 ? "adventurous picks" : "balanced"}`;
+    }
+    slider.addEventListener("input", label);
+    label();
+
+    $("btn-save").addEventListener("click", async () => {
+        const res = await fetch("/api/users/me/preferences", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                exploration: parseFloat(slider.value),
+                mood: $("mood").value || null,
+            }),
+        });
+        $("status").textContent = res.ok ? "Saved ✓" : "Could not save";
+        setTimeout(() => ($("status").textContent = ""), 2500);
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Discover — Fuzzy Music{% endblock %}
+
+{% block content %}
+<div id="discover" data-level="{{ level if current_user else '' }}"
+    data-user="{{ current_user.username if current_user else '' }}">
+
+    {% if not current_user %}
+    <article>
+        <h2>Discover music</h2>
+        <p>Log in to get recommendations tailored to your taste.</p>
+        <a href="/login" role="button">Log in</a>
+        <a href="/register" role="button" class="outline">Register</a>
+    </article>
+
+    {% else %}
+
+    {% if level == "new" %}
+    <article class="onboarding-banner">
+        <p>🎯 <strong>You have {{ rating_count }} rating{{ '' if rating_count == 1 else 's' }}.</strong>
+            Rate a few tracks and your recommendations will improve significantly.</p>
+        <a href="/onboarding" role="button">Quick rating →</a>
+    </article>
+    {% endif %}
+
+    <article>
+        <h2>Get recommendations</h2>
+
+        <label>Mood
+            <select id="mood">
+                <option value="">— any mood —</option>
+                {% for m in ["happy", "relaxed", "melancholic", "energetic", "focused"] %}
+                <option value="{{ m }}" {{ 'selected' if current_user.current_mood==m else '' }}>
+                    {{ m | capitalize }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>Exploration
+            <small id="exploration-label"></small>
+            <input type="range" id="exploration" min="0" max="1" step="0.1" value="{{ current_user.exploration }}">
+            <small>← Safe picks &nbsp;&nbsp;&nbsp; Adventurous picks →</small>
+        </label>
+
+        <div class="grid">
+            <button id="btn-recommend">🔍 Find music for me</button>
+            <button id="btn-save-prefs" class="outline secondary">Save as my defaults</button>
+        </div>
+        <small id="prefs-status" class="muted"></small>
+    </article>
+
+    <p id="loading" hidden aria-busy="true">Computing fuzzy recommendations…</p>
+    <p id="error" class="error" hidden></p>
+
+    <div id="results" hidden>
+        <h2>Recommendations <span id="results-meta"></span></h2>
+        <p id="refresh-hint" class="hint" hidden>
+            ✅ Rating saved. Press “Find music for me” again to see updated recommendations.
+        </p>
+        <div id="cards"></div>
+    </div>
+
+    {% endif %}
+</div>
+
+<dialog id="why-dialog">
+    <article>
+        <header>
+            <button aria-label="Close" rel="prev" id="why-close"></button>
+            <h3 id="why-title"></h3>
+        </header>
+        <div id="why-body"></div>
+    </article>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/common.js"></script>
+<script src="/static/app.js"></script>
+{% endblock %}

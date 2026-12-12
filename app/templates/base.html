@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Fuzzy Music{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <nav class="container-fluid">
+        <ul>
+            <li><a href="/"><strong>🎵 Fuzzy Music</strong></a></li>
+        </ul>
+        <ul>
+            {% if current_user %}
+            <li><a href="/feed">Feed</a></li>
+            <li><a href="/">Discover</a></li>
+            <li><a href="/profile">Profile</a></li>
+            <li><span class="muted">👤 {{ current_user.username }}</span></li>
+            <li>
+                <form method="post" action="/logout" style="margin:0">
+                    <button class="outline secondary small-btn">Logout</button>
+                </form>
+            </li>
+            {% else %}
+            <li><a href="/login">Login</a></li>
+            <li><a href="/register">Register</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

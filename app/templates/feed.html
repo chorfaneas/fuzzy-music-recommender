@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Feed — Fuzzy Music{% endblock %}
+
+{% block content %}
+<div class="feed-layout">
+
+    <div class="feed-main">
+        {% if level == "new" %}
+        <article class="onboarding-banner">
+            <p>🎯 Rate a few tracks and your recommendations will improve significantly.</p>
+            <a href="/onboarding" role="button">Quick rating →</a>
+        </article>
+        {% endif %}
+
+        {% if following_count == 0 %}
+        <article class="hint-banner">
+            <p>👥 Follow some users from the sidebar to see their posts here.</p>
+        </article>
+        {% endif %}
+        <!-- Compose box -->
+        <article>
+            <h3>Share something</h3>
+            <textarea id="post-content" placeholder="What are you listening to?" rows="3" maxlength="500"></textarea>
+
+            <!-- Track search -->
+            <div class="track-search">
+                <input type="text" id="track-query" placeholder="🔍 Search for a track to share (optional)">
+                <div id="track-suggestions" class="suggestions" hidden></div>
+                <div id="selected-track" hidden>
+                    <span id="selected-track-name"></span>
+                    <button type="button" id="clear-track" class="outline secondary small-btn">✕ Remove</button>
+                </div>
+                <input type="hidden" id="track-id-field">
+            </div>
+
+            <div class="compose-footer">
+                <small id="char-count">500 characters remaining</small>
+                <button id="post-btn">Post</button>
+            </div>
+        </article>
+
+        <!-- Posts -->
+        <div id="feed-posts">
+            {% for post in posts %}
+            <article class="post-card">
+                <header class="post-header">
+                    <div class="post-avatar">{{ post.user.username[0].upper() }}</div>
+                    <div>
+                        <strong>{{ post.user.display_name or post.user.username }}</strong>
+                        <small class="muted"> @{{ post.user.username }}</small>
+                    </div>
+                    {% if post.user.username != current_user.username %}
+                    <button class="follow-btn outline secondary" data-username="{{ post.user.username }}"
+                        onclick="toggleFollow(this)">Follow</button>
+                    {% endif %}
+                </header>
+
+                <p class="post-content">{{ post.content }}</p>
+
+                {% if post.track %}
+                <div class="post-track">
+                    🎵 <strong>{{ post.track.title }}</strong>
+                    — {{ post.track.artist }}
+                    <span class="genre-badge">{{ post.track.genre }}</span>
+                </div>
+                {% endif %}
+
+                <footer class="post-footer">
+                    <button class="like-btn {{ 'liked' if post.id in liked_ids else '' }}" data-post-id="{{ post.id }}"
+                        onclick="toggleLike(this)">
+                        ❤️ <span class="like-count">{{ post.likes | length }}</span>
+                    </button>
+                    <small class="muted time-ago" data-time="{{ post.created_at.isoformat() }}"></small>
+                </footer>
+            </article>
+            {% else %}
+            <article>
+                <p>No posts yet — follow some users or write the first one!</p>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ── Sidebar ── -->
+    <aside class="feed-sidebar">
+        {% if suggested_users %}
+        <article>
+            <h4>People to follow</h4>
+            {% for u in suggested_users %}
+            <div class="suggest-row">
+                <div class="post-avatar small">{{ u.username[0].upper() }}</div>
+                <span class="suggest-name">@{{ u.username }}</span>
+                <button class="follow-btn outline secondary" data-username="{{ u.username }}"
+                    onclick="toggleFollow(this)">Follow</button>
+            </div>
+            {% endfor %}
+        </article>
+        {% endif %}
+
+        <article>
+            <h4>🎯 Recommended for you</h4>
+            <button id="load-recs-btn" class="outline">Load</button>
+            <div id="sidebar-recs"></div>
+        </article>
+    </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>const CURRENT_USER = "{{ current_user.username }}";</script>
+<script src="/static/feed.js"></script>
+{% endblock %}
