@@ -41,4 +41,12 @@ uvicorn app.main:app --reload                  # http://127.0.0.1:8000
 python -m scripts.run_fuzzy --user demo000 --n 5
 python -m scripts.evaluate
 ```
-Set `SESSION_SECRET` (see `.env.example`) for anything beyond local use.
+Before `uvicorn`, copy `.env.example` to `.env` and set `SESSION_SECRET`; the web app refuses to
+start without it. The tests and the scripts do not need it.
+
+## Configuration
+| Variable | Required | What it is |
+|---|---|---|
+| `SESSION_SECRET` | yes (web app) | Any long random string; signs the session cookies. Read from `.env` (git-ignored) or the environment |
+
+The app uses no Google sign-in and sends no e-mail, so it needs no Google or Gmail credentials.

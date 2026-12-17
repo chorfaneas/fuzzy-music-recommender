@@ -8,3 +8,9 @@ venv/
 .DS_Store
 data/
 *.db
+
+# Secrets: keep real values only in local .env files
+.env.*
+!.env.example
+*.pem
+*.key

@@ -1,4 +1,6 @@
 import os
+
+from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -12,9 +14,19 @@ from app.database import get_db
 from app.models import Rating, Track, User
 from app.routers import auth, recommend, social, user
 
+load_dotenv()  # reads .env in the working directory, if present
+
+# Secret used to sign session cookies. It must come from the environment; there is no fallback.
+SESSION_SECRET = os.environ.get("SESSION_SECRET")
+if not SESSION_SECRET:
+    raise RuntimeError(
+        "Missing SESSION_SECRET. Copy .env.example to .env and set SESSION_SECRET to a long random "
+        "string (or set it in the environment) before starting the app."
+    )
+
 app = FastAPI(title="Fuzzy Music Network")
 
-app.add_middleware(SessionMiddleware, secret_key=os.environ.get("SESSION_SECRET", "dev-secret-change-before-deploy"))
+app.add_middleware(SessionMiddleware, secret_key=SESSION_SECRET)
 
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 templates = Jinja2Templates(directory="app/templates")
