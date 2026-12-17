@@ -25,17 +25,6 @@ app.include_router(social.router)
 app.include_router(user.router)
 
 
-@app.get("/", response_class=HTMLResponse)
-def home(request: Request, db: Session = Depends(get_db)):
-    username = get_session_user(request)
-    current_user = crud.get_user_by_username(db, username) if username else None
-    return templates.TemplateResponse(
-        request=request,
-        name="index.html",
-        context={"current_user": current_user},
-    )
-
-
 @app.get("/api/health")
 def health():
     return {"status": "ok"}
@@ -75,9 +64,9 @@ def home(request: Request, db: Session = Depends(get_db)):
     current_user = crud.get_user_by_username(db, username) if username else None
     rating_count = crud.count_user_ratings(db, current_user.id) if current_user else 0
     return templates.TemplateResponse(
-        "index.html",
-        {
-            "request": request,
+        request=request,
+        name="index.html",
+        context={
             "current_user": current_user,
             "rating_count": rating_count,
             "level": crud.experience_level(rating_count),
